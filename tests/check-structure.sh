@@ -151,9 +151,7 @@ agents/implementer.md|`Monitor` is not available to you
 agents/code-reviewer.md|never wait with `sleep`, which the harness blocks
 agents/code-reviewer.md|Run a long test run in the foreground with a timeout long enough for it
 agents/code-reviewer.md|`Monitor` is not available to you
-agents/plan-writer.md|never wait with `sleep`, which the harness blocks
-agents/plan-writer.md|Run a long test run in the foreground with a timeout long enough for it
-agents/plan-writer.md|`Monitor` is not available to you
+agents/plan-writer.md|You build nothing, create no temporary tree, and run no tests
 agents/implementer.md|`change` (description of a small change), optionally `worktree`
 agents/implementer.md|`intent` (what the work is checked against), optionally `worktree`
 agents/implementer.md|with `cd <worktree> &&` at its start
