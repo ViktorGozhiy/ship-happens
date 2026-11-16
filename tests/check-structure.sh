@@ -524,6 +524,8 @@ skills/review/SKILL.md|A ticket that exists only in Jira is written to a file in
 skills/review/SKILL.md|`git check-ignore` exits 128 for such a path
 skills/review/SKILL.md|For `document`, name the aspects that round 1 ran
 skills/review/SKILL.md|so they check `actionable` too
+skills/review/SKILL.md|`worktree`: optional, for `code` only
+skills/review/SKILL.md|and with `worktree` when you were given one
 README.md|the leftovers that fit `sh:quick-fix`
 README.md|with the aspect `actionable`
 README.md|on the base commit only the tests that failed
