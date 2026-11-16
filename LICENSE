@@ -23,9 +23,9 @@ SOFTWARE.
 ---
 
 Parts of this project derive from superpowers (https://github.com/obra/superpowers):
-`skills/plan/plan-format.md` copies sections of the `writing-plans` skill, and
-`skills/debugging/SKILL.md` is shortened from the `systematic-debugging` skill.
-The license of superpowers follows.
+`skills/plan/plan-format.md` keeps the section on file structure from the
+`writing-plans` skill, and `skills/debugging/SKILL.md` is shortened from the
+`systematic-debugging` skill. The license of superpowers follows.
 
 MIT License
 

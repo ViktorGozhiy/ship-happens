@@ -539,7 +539,7 @@ README.md|A document other than a spec
 README.md|also fails on the base commit
 README.md|asks one question: whether to push
 README.md|**Fix small items** may ask Codex about a choice
-README.md|Plan reviews and document reviews do not use Codex
+README.md|Document reviews do not use Codex
 README.md|Fix small items
 README.md|--sandbox workspace-write'
 
