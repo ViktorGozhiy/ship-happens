@@ -88,7 +88,6 @@ skills/backlog/backlog-format.md
 agents/advisor.md
 agents/spec-reviewer.md
 agents/plan-writer.md
-agents/plan-reviewer.md
 agents/implementer.md
 agents/code-reviewer.md
 agents/document-reviewer.md
@@ -355,8 +354,8 @@ agents/document-reviewer.md|Line 1 is `VERDICT: clean` or `VERDICT: blocking def
 agents/document-reviewer.md|## Return
 agents/document-reviewer.md|Return one line and nothing else: `VERDICT:
 skills/review/SKILL.md|`sh:code-reviewer` and `sh:document-reviewer`
-skills/review/SKILL.md|`spec`, `plan`, `code` or `document`
-skills/review/SKILL.md|two full reads for `plan` and `document`
+skills/review/SKILL.md|`spec`, `code` or `document`
+skills/review/SKILL.md|two full reads for `document` and three for `spec` and `code`
 skills/review/SKILL.md|For `document` it is a document path or `<base>..<head>`
 skills/review/SKILL.md|`claims`, `reasoning`
 skills/review/SKILL.md|Any other document is `document`
@@ -364,10 +363,10 @@ skills/review/SKILL.md|never on your own initiative
 skills/review/SKILL.md|take no part in `document`
 skills/review/SKILL.md|`spec` and `document`: you are the fixer
 skills/review/SKILL.md|the target of the next reader is `<base>..<new head>`
-skills/review/SKILL.md|For `spec`, `plan` and `document` you commit the revised document
-skills/review/SKILL.md|`plan` and `document`: round 1, fix
-skills/review/SKILL.md|For `spec`, `plan` and `document`, add the advice you did not apply
-skills/review/SKILL.md|or `kind` is `spec`, `plan` or `document`, offer no leftovers
+skills/review/SKILL.md|For `spec` and `document` you commit the revised document
+skills/review/SKILL.md|- `document`: round 1, fix
+skills/review/SKILL.md|For `spec` and `document`, add the advice you did not apply
+skills/review/SKILL.md|or `kind` is `spec` or `document`, offer no leftovers
 skills/quick-fix/test-failures.md|only the tests that failed on the head, by the ids that `test-head.txt` names
 skills/quick-fix/test-failures.md|git cat-file -e <base>:<file>
 skills/quick-fix/test-failures.md|An id whose file does not exist at the base commit is a new failure

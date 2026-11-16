@@ -1,26 +1,26 @@
 ---
 name: review
-description: Use when a spec, a plan or a branch diff needs an independent review, or when the user asks to review a document or a diff. A document other than a spec is reviewed only when the user asks or another skill requires it.
+description: Use when a spec or a branch diff needs an independent review, or when the user asks to review a document or a diff. A document other than a spec is reviewed only when the user asks or another skill requires it.
 ---
 
 # Review
 
-Review a spec, a plan, a branch diff or a document with independent agents, fix what they find, and stop at a clean read or at the cap, which is two full reads for `plan` and `document` and three for `spec` and `code`.
+Review a spec, a branch diff or a document with independent agents, fix what they find, and stop at a clean read or at the cap, which is two full reads for `document` and three for `spec` and `code`.
 
 ## Input
 
-- `kind`: `spec`, `plan`, `code` or `document`.
+- `kind`: `spec`, `code` or `document`.
 - `target`: a document path, or `<base>..<head>` commit hashes for `code`. For `document` it is a document path or `<base>..<head>`.
-- `intent`: what the caller has to check the target against. For a plan it is the spec path. For code it is the spec path and the plan path, or a description of the change. For a spec it may be empty. For a document it is what the document is for and the sources to check it against.
+- `intent`: what the caller has to check the target against. For code it is the spec path and the plan path, or a description of the change. For a spec it may be empty. For a document it is what the document is for and the sources to check it against.
 
-A `spec` is a design spec that `sh:design` wrote. Any other document is `document`. Run `document` only when the user asks or another skill requires it, and never on your own initiative.
+A `spec` is a design spec that `sh:design` wrote. Any other document is `document`, also a plan whose review the user asks for. Run `document` only when the user asks or another skill requires it, and never on your own initiative.
 
 ## Setup
 
 1. Create the review directory `<scratch>/review-<kind>-<YYYYMMDD-HHMMSS>`. `<scratch>` is the session's scratchpad directory, or the output of `mktemp -d` when there is none.
 2. Create an empty `rejections.md` in it.
 
-Each reviewer gets the parameters `target`, `aspect`, `findings_file`, `rejections_file` and `intent`. The agents are `sh:spec-reviewer`, `sh:plan-reviewer`, `sh:code-reviewer` and `sh:document-reviewer`. Round 1 findings files are `<review directory>/round-1/<aspect>.md`. Full reads are `round-2/full.md` and `round-3/full.md`, and `round-4/full.md` for `spec` and `code`.
+Each reviewer gets the parameters `target`, `aspect`, `findings_file`, `rejections_file` and `intent`. The agents are `sh:spec-reviewer`, `sh:code-reviewer` and `sh:document-reviewer`. Round 1 findings files are `<review directory>/round-1/<aspect>.md`. Full reads are `round-2/full.md` and `round-3/full.md`, and `round-4/full.md` for `spec` and `code`.
 
 ## Round 1
 
@@ -29,7 +29,6 @@ Dispatch one reviewer per aspect, all in one message.
 | Kind | Aspects |
 |---|---|
 | spec | `repo-claims`, `completeness`, `complexity` |
-| plan | `coverage`, `feasibility` |
 | code | `behaviour`, `tests`, `simplicity` |
 | document | `claims`, `reasoning`, and `actionable` when the document sets a task for an executor, such as a ticket, a brief or a runbook |
 
@@ -63,18 +62,15 @@ Codex counts as skipped when `codex` is not on `PATH`, when `git worktree add` o
 ## Loop
 
 1. Check that `round-1/` holds one `.md` findings file with a verdict line for every aspect you dispatched. When a reviewer returned without its file, dispatch it once more. When the file is still missing, stop and report to the user. A missing file is never read as `clean`. When the first line of every `.md` file in `round-1/` is `VERDICT: clean`, stop. The same check applies to `full.md` in later rounds.
-
-   For `plan`, before you stop at a clean round 1, run `awk '/^## Advice/{f=1; next} /^## /{f=0} f' <review directory>/round-1/feasibility.md | grep '^Missing test:'`. When it prints a line, dispatch `sh:plan-writer` in fix mode once, as step 2 says, with `findings_dir` `<review directory>/round-1`. It applies each `Missing test:` line. Commit the plan as step 2 says, and stop without a further read.
 2. Fix. The fixer reads every findings file in the round's directory, checks each finding, fixes the real ones, and appends each rejected one to `rejections.md` as `- <round directory>/<aspect> #<n> <title>: <reason>`.
    - `spec` and `document`: you are the fixer. After a commit of a document, when `target` is a range, the target of the next reader is `<base>..<new head>`.
-   - `plan`: dispatch `sh:plan-writer` in fix mode with `plan`, `format` (`${CLAUDE_PLUGIN_ROOT}/skills/plan/plan-format.md`), `findings_dir`, `rejections_file` and `intent`.
    - `code`: dispatch `sh:implementer` in fix mode with `findings_dir`, `rejections_file` and `intent`. It commits its fixes. When it ends with an error or returns a line starting with `blocked: `, stop and report that to the user. Otherwise add the text of each `deviated:` line it returns to the `intent` of every later full reader and of every later fixer, keep the line for the report, then run `git rev-parse HEAD` and use `<base>..<new head>` as the target of the next reader.
 
-   Both agents return one line per finding: `fixed: <title>` or `rejected: <title> (<reason>)`. `sh:implementer` also returns zero or more lines `deviated: <what and why>` and one line per commit, as `git log --oneline` prints it. For `spec`, `plan` and `document` you commit the revised document. When `git check-ignore -q <path>` exits 0 for the document, skip the commit and say so in your report. A document outside the repository, such as a ticket in the scratchpad, is not committed either, and the report says so: `git check-ignore` exits 128 for such a path, so the rule for ignored files does not cover it.
+   `sh:implementer` returns one line per finding, `fixed: <title>` or `rejected: <title> (<reason>)`, then zero or more lines `deviated: <what and why>` and one line per commit, as `git log --oneline` prints it. For `spec` and `document` you commit the revised document. When `git check-ignore -q <path>` exits 0 for the document, skip the commit and say so in your report. A document outside the repository, such as a ticket in the scratchpad, is not committed either, and the report says so: `git check-ignore` exits 128 for such a path, so the rule for ignored files does not cover it.
 3. Dispatch one fresh reviewer of the same kind with the aspect `full` and `findings_file` `round-<n>/full.md`, where `<n>` is the next round number. It reads the whole target and `rejections.md` and reports blocking defects only.
 4. When its verdict is `clean`, stop. Otherwise go to step 2 with this round's directory.
 5. The cap depends on the kind, and it holds when another skill called you.
-   - `plan` and `document`: round 1, fix, `round-2/full.md`, fix, `round-3/full.md`. When `round-3/full.md` reports a blocking defect, stop and show it to the user.
+   - `document`: round 1, fix, `round-2/full.md`, fix, `round-3/full.md`. When `round-3/full.md` reports a blocking defect, stop and show it to the user.
    - `code`: round 1, fix, `round-2/full.md`, fix, `round-3/full.md`. When that read reports a blocking defect, one more fix and `round-4/full.md` follow without a question. When `round-4/full.md` reports a blocking defect, stop and show the user the open blocking defects as a numbered list.
    - `spec`: round 1, then a fix before each of `round-2/full.md`, `round-3/full.md` and `round-4/full.md`. When `round-4/full.md` reports a blocking defect, stop and show it to the user.
 
@@ -82,7 +78,7 @@ Codex counts as skipped when `codex` is not on `PATH`, when `git worktree add` o
 
 Return the status, the number of rounds, one line per change made, each `deviated:` line a fixer returned, and the rejected findings with their reasons.
 
-- For `spec`, `plan` and `document`, add the advice you did not apply.
+- For `spec` and `document`, add the advice you did not apply.
 - For `document`, name the aspects that round 1 ran.
 - For `code`, add the advice of the review directory, collected as the **Leftovers** action of `sh:backlog` in `${CLAUDE_PLUGIN_ROOT}/skills/backlog/SKILL.md` says for the advice of a code review. When the review stopped at the cap, add the open blocking defects as the numbered list you showed the user.
 
@@ -98,4 +94,4 @@ Fix now is allowed only when all of these hold:
 
 You ask no merge question, so after a fix-now run you end with its report.
 
-When another skill called you, or `kind` is `spec`, `plan` or `document`, offer no leftovers and ask the user nothing about them. The skill that called you offers them from your report.
+When another skill called you, or `kind` is `spec` or `document`, offer no leftovers and ask the user nothing about them. The skill that called you offers them from your report.
