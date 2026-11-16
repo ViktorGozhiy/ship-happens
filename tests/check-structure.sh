@@ -440,7 +440,7 @@ skills/quick-fix/SKILL.md|The worktree stays
 skills/quick-fix/SKILL.md|optionally the worktree of a normal run that works in one
 skills/backlog/SKILL.md|and the worktree when the skill works in one
 skills/backlog/SKILL.md|the worktree you were given, when there is one
-skills/quick-fix/test-failures.md|and in a run of `sh:quick-fix` that works in a worktree
+skills/quick-fix/test-failures.md|in a run of `sh:quick-fix` that works in a worktree, and in a run of `sh:implement` that works in a worktree
 skills/quick-fix/SKILL.md|Without the tool, skip the check
 skills/quick-fix/SKILL.md|ask the user for it when that command fails
 skills/quick-fix/SKILL.md|so the item stays open, and the report says so
@@ -451,8 +451,8 @@ skills/quick-fix/SKILL.md|every **Write** of this mode, with its commit, runs in
 skills/implement/SKILL.md|look for a peer session with `ListAgents`
 skills/implement/SKILL.md|section `## Peer sessions` of `${CLAUDE_PLUGIN_ROOT}/skills/quick-fix/SKILL.md`
 skills/implement/SKILL.md|also when the branch is already checked out
-skills/implement/SKILL.md|step 4 applies and the check asks nothing
-skills/implement/SKILL.md|wait, or work in the main tree anyway
+skills/implement/SKILL.md|the run works in a worktree and the check asks nothing
+skills/implement/SKILL.md|wait, work in a worktree without a merge, or work in the main tree anyway
 skills/implement/SKILL.md|is not a statement that another session works in this repository
 skills/backlog/SKILL.md|Look for a peer session with `ListAgents`
 skills/backlog/SKILL.md|section `## Peer sessions` of `${CLAUDE_PLUGIN_ROOT}/skills/quick-fix/SKILL.md`
