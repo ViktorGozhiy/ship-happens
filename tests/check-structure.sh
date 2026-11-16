@@ -168,6 +168,7 @@ agents/implementer.md|Name such a test in the commit message body
 agents/implementer.md|run those tests, because a full run can exceed the foreground limit of 10 minutes
 agents/implementer.md|When `change` gives only a test command with its output, run that command
 agents/implementer.md|blocked: passes without a change: <test>
+skills/plan/plan-format.md|The plan carries no production code and no test code
 skills/quick-fix/test-failures.md|the user accepted that it does not block a merge
 skills/quick-fix/test-failures.md|on the head of the pull request
 skills/quick-fix/test-failures.md|it never satisfies "no new failure"

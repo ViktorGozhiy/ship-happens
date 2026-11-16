@@ -1,6 +1,6 @@
 # Plan format
 
-An implementation plan is one Markdown file. It carries decisions, interfaces, tests and code. The implementer reads the whole plan and carries out its steps in order.
+An implementation plan is one Markdown file. It splits the work of a spec into tasks, and for each task it names the files, the requirements of the spec that the task delivers, and the behaviour the task makes true. The implementer reads the whole plan and the whole spec, and writes the tests and the code of each task in the real tree, in the order of the tasks.
 
 ## Header
 
@@ -29,14 +29,9 @@ This structure informs the task decomposition. Each task should produce self-con
 
 A task is the smallest unit that carries its own test cycle. When drawing task boundaries: fold setup, configuration, scaffolding, and documentation steps into the task whose deliverable needs them; split only where each part leaves the tests green on its own. Each task ends with an independently testable deliverable. Order the tasks so that each one needs only the tasks before it.
 
-## Bite-Sized Task Granularity
+## No code
 
-**Each step is one action (2-5 minutes):**
-- "Write the failing test" - step
-- "Run it to make sure it fails" - step
-- "Implement the minimal code to make the test pass" - step
-- "Run the tests and make sure they pass" - step
-- "Commit" - step
+The plan carries no production code and no test code. The implementer writes both in the real tree, test first, and runs the tests there. A fenced block is allowed only for a command that a task must run, such as a measurement, and for a signature of an interface in the header.
 
 ## Task Structure
 
@@ -47,57 +42,23 @@ Each task has its own section in this form:
 
 **Files:**
 - Create: `exact/path/to/file.py`
-- Modify: `exact/path/to/existing.py:123-145`
-- Test: `tests/exact/path/to/test.py`
+- Modify: `exact/path/to/existing.py`
+- Test: `tests/exact/path/to/test_file.py`
 
-**Step 1: Write the failing test**
+**Spec:** <the requirements of the spec that the task delivers, by section heading or a short quotation>
 
-```python
-def test_specific_behavior():
-    result = function(input)
-    assert result == expected
-```
+**Behaviour:** <what the task makes true, including each error case that the spec names for it>
 
-**Step 2: Run test to verify it fails**
-
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: FAIL with "function not defined"
-
-**Step 3: Write minimal implementation**
-
-```python
-def function(input):
-    return expected
-```
-
-**Step 4: Run test to verify it passes**
-
-Run: `pytest tests/path/test.py::test_name -v`
-Expected: PASS
-
-**Step 5: Commit**
-
-Add: `tests/path/test.py`, `src/path/file.py`
+Decided in plan: <a choice the spec left open, when the task has one>
 
 - [ ] Task <n> done
 ````
 
-- Number the steps and give them no checkbox. Each step is one action.
-- Write test code and production code out in full.
-- The tests of a task cover each branch of a condition and each boundary value in the task's production code, each with a test that fails when that branch or boundary breaks. A task with no production code, such as a document or a measurement, is not bound by this rule.
-- The commit step lists the files to add and nothing else. The implementer writes the commit message by its own rules and adds the plan file itself.
+- `**Files:**` lists every file the task creates or changes. It also lists each test or fixture file that uses a name the spec removes, renames or changes the signature of, in the task that makes that change.
+- `**Spec:**` names the requirements of the spec that the task delivers, by section heading or by a short quotation. A section heading names every requirement under it, so name a heading only when the task delivers the whole section.
+- `**Behaviour:**` states what is true after the task, in terms a test can check, including each error case that the spec names for the task. A task whose deliverable is a document states what the document must contain, and the implementer writes its text.
+- A task has no steps. The implementer decides the steps.
 - The line `- [ ] Task <n> done` is the last line of the section and the only checkbox of the task. An unchecked task is one whose `- [ ] Task <n> done` line is unticked.
-- A task whose deliverable is a document or a measurement writes its commands and its text in fenced blocks too. A slot for a value that the run produces, such as `<measured count>`, is not a placeholder. A task with no fenced block in any step is a plan failure.
-
-## No Placeholders
-
-Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
-- "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without actual test code)
-- "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
-- References to types, functions or methods not defined in the tree or in any task
 
 ## Size Check
 
@@ -117,7 +78,7 @@ A task changes only the working tree and the local test environment. It may run 
 
 A command changes state on another host when it changes anything outside the working tree and the local test environment: an `ssh` command that writes, moves, restarts or checks out; `kubectl apply`; `terraform apply`; creating a release; a request that changes a production API; a migration of a remote database. `git push` and the creation of a pull request are not covered by this definition: they run when the user chose a push or "open a pull request" in the final question of the implementation run.
 
-Each step that changes state on another host goes into `## Finishing (main session)`. A measurement that needs the changed code deployed goes there too, together with the deploy.
+Each command that changes state on another host goes into `## Finishing (main session)`, and no task runs it. A measurement that needs the changed code deployed goes there too, together with the deploy.
 
 ## Finishing
 
