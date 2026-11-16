@@ -1,15 +1,15 @@
 ---
 name: implement
-description: Use when a reviewed implementation plan is ready to be carried out by one implementer, with one review of the whole branch and a report to the user.
+description: Use when an implementation plan is ready to be carried out by one implementer, with one review of the whole branch and a report to the user.
 ---
 
 # Implement
 
-Carry out a reviewed plan with one `sh:implementer`, review the whole branch, and report to the user. You never write code and never fix a failure yourself. Pass absolute paths to agents.
+Carry out a plan with one `sh:implementer`, review the whole branch, and report to the user. You never write code and never fix a failure yourself. Pass absolute paths to agents.
 
 ## Input
 
-The path of a reviewed plan. Its header names the spec and the project's full test command, which you run once on the final tree and the implementer reads for its form, or runs before each commit when it is the only test command.
+The path of a plan. Its header names the spec and the project's full test command, which you run once on the final tree and the implementer reads for its form, or runs before each commit when it is the only test command.
 
 ## Setup
 
@@ -20,15 +20,15 @@ The path of a reviewed plan. Its header names the spec and the project's full te
 
 ## While the plan has an unchecked task
 
-A task is unchecked when its line `- [ ] Task <n> done` is unticked. Before each dispatch, run `git rev-parse HEAD` and keep the hash.
+A task is unchecked when its line `- [ ] Task <n> done` is unticked. Before each dispatch, run `git rev-parse HEAD` and keep the hash. Every dispatch of `sh:implementer` in plan mode passes `model` `opus`: the dispatch of step 1, and each dispatch again that step 3 or step 5 asks for.
 
-1. Dispatch `sh:implementer` in plan mode with `plan` and `spec`, and with `failure` when step 3 or step 5 sets it. Its return starts with `done`, `blocked: task <n>: <reason>` or `deviated: task <n>: <what and why>`.
+1. Dispatch `sh:implementer` in plan mode with `model` `opus`, `plan` and `spec`, and with `failure` when step 3 or step 5 sets it. Its return starts with `done`, `blocked: task <n>: <reason>` or `deviated: task <n>: <what and why>`.
 2. `done`: when the plan still has an unchecked task, treat the return as an error under step 5. Otherwise go to "After the last task".
-3. `blocked: task <n>: <reason>`: when the reason is `another host: <command>`, settle it yourself without asking the user. Write into task `<n>` of the plan the line `Decided in plan: the step that runs <command> moves to Finishing (main session).`, and the same line for each other step of the task that needs the code deployed by that command, such as a measurement, with that step in place of the command. Add those steps to the plan's `## Finishing (main session)` section, commit the plan unless `git check-ignore -q <plan>` exits 0, and dispatch again with `failure` set to the blocked reason. Otherwise stop and report the reason to the user. When the reason is `no code in the plan`, the plan has to be written again: say so and propose `sh:plan` on the spec. For a reason other than these two, including one that starts with `Write refused`, wait until the user has settled the point. Then write their answer into task `<n>` of the plan as a line starting `Decided in plan:`, commit the plan unless `git check-ignore -q <plan>` exits 0, and dispatch again with `failure` set to the blocked reason. The implementer builds on the committed work.
+3. `blocked: task <n>: <reason>`: when the reason is `another host: <command>`, settle it yourself without asking the user. Write into task `<n>` of the plan the line `Decided in plan: <the part of task <n> that runs <command>> moves to Finishing (main session).`, and the same line for each other part of the task that needs the code deployed by that command, such as a measurement, with that part in place of the part that runs the command. Add those parts to the plan's `## Finishing (main session)` section, commit the plan unless `git check-ignore -q <plan>` exits 0, and dispatch again with `model` `opus` and `failure` set to the blocked reason. For any other reason, including one that starts with `Write refused`, stop, report the reason to the user, and wait until the user has settled the point. Then write their answer into task `<n>` of the plan as a line starting `Decided in plan:`, commit the plan unless `git check-ignore -q <plan>` exits 0, and dispatch again with `model` `opus` and `failure` set to the blocked reason. The implementer builds on the committed work.
 4. `deviated: task <n>: <what and why>`: stop and report the deviation to the user.
    - When they reject it, find the task base: the parent of the first commit after the branch base whose message body has the line `Task: <n>`, from `git log --reverse --format='%H%n%b' <base>..HEAD`. Note each `Decided in plan:` line of task `<n>` that `git diff <task base> HEAD -- <plan>` adds, and each line that diff adds to the plan's `## Finishing (main session)` section. Run `git reset --hard <task base>`, which removes the task's commits with their `Deviation:` line. When the plan is git-ignored, the reset leaves the file as it is, so set the task's line back to `- [ ] Task <n> done` yourself. Write their decision into task `<n>` as a line starting `Decided in plan:`, together with each noted `Decided in plan:` line that is missing from the plan after the reset. Add each noted line of the `## Finishing (main session)` section that is missing to that section. Commit the plan unless its path is git-ignored, and go back to the loop condition.
    - When they accept it, go back to the loop condition. The `Deviation:` line in the commit reaches the branch review through `git log`.
-5. When the implementer ends with an error, or its return starts with none of `done`, `blocked: ` and `deviated: `, dispatch again with `failure` set to the error text. When two dispatches in a row add no commit, so that HEAD after each equals the hash you kept before it, stop and report to the user.
+5. When the implementer ends with an error, or its return starts with none of `done`, `blocked: ` and `deviated: `, dispatch again with `model` `opus` and `failure` set to the error text. When two dispatches in a row add no commit, so that HEAD after each equals the hash you kept before it, stop and report to the user.
 
 ## After the last task
 

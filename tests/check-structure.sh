@@ -236,6 +236,7 @@ skills/implement/SKILL.md|with its output in `test-head.txt`
 skills/implement/SKILL.md|the exit status is that of `tee`
 skills/implement/SKILL.md|follow `${CLAUDE_PLUGIN_ROOT}/skills/quick-fix/test-failures.md`
 skills/implement/SKILL.md|When `test-comparison.md` exists, list the new failures and the base failures with its path
+skills/implement/SKILL.md|Every dispatch of `sh:implementer` in plan mode passes `model` `opus`
 skills/backlog/SKILL.md|There is no limit unless the user names one
 skills/backlog/SKILL.md|Every question comes before the first item
 skills/backlog/SKILL.md|After the answer to the report, the action asks nothing
