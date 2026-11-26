@@ -110,13 +110,13 @@ After the last item:
     6. When the set returns `skipped: size`, run one set per source review directory in the same way, each with its own time in its slug. When all **fix** candidates come from one review directory, run no second set, and write each of them as an item of its own with **Write**, as sub-step 3 says. Write each candidate of a set per directory that returns `skipped: size` too in the same way.
     7. When a set returns `unmerged:`, or `stopped:` that step 14 did not stop on, write its candidates with **Write** as one backlog item `<date>-leftovers-<YYYYMMDD-HHMMSS>.md`, with the same time as its branch, as sub-step 3 says. The item names the branch `fix/leftovers-<YYYYMMDD-HHMMSS>` and the reason of the returned line, so that step 6 of a later run finds the branch and puts the item under **Not now**.
 17. Report:
-    - each item merged, with its branch, the commits that `git log --oneline <base hash>..fix/<slug>` prints with the base hash of its returned line, the number of `round-*` directories in its review directory, and the commit or the `mv` that closed the item;
+    - each item merged, with its branch, the commits that `git log --oneline <base hash>..<head hash>` prints with both hashes of its returned line, the number of `round-*` directories in its review directory, the commit or the `mv` that closed the item, and the error of a `not deleted:` part of its returned line;
     - each branch left unmerged, with its reason: the items that returned `unmerged:`, the items that returned `stopped:` on a clean tree, and the branches of an earlier run that step 6 put under **Not now**;
     - each item skipped, with its reason. An item with a chosen option that returned `skipped: size` is listed as needing a design: **Fix small items** tries no second option;
     - a list of decisions: each item, its option and the reason;
     - the new failures and the base failures of each item, with the path from its returned line. An `unmerged:` line with `tests failed` and no `; tests:` part means that the comparison did not run, and the report says so;
     - the items the action did not take, with their groups, also those past the largest number;
-    - each leftovers set, with its branch, the commits that `git log --oneline <base hash>..fix/leftovers-<YYYYMMDD-HHMMSS>` prints with the base hash of its returned line, and whether it merged;
+    - each leftovers set, with its branch, whether it merged, and the commits: for a merged set, those that `git log --oneline <base hash>..<head hash>` prints with both hashes of its returned line, together with the error of a `not deleted:` part; for any other set, those that `git log --oneline <base hash>..fix/leftovers-<YYYYMMDD-HHMMSS>` prints with the base hash of its returned line;
     - the advice of the review directory of each leftovers set, as plain lines, collected as step 1 of **Leftovers** says for the advice of a code review. They are not candidates, and they start no further set;
     - each backlog item written in step 16, with its path;
     - each dropped candidate, with its reason.

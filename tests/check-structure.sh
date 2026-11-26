@@ -231,6 +231,11 @@ skills/quick-fix/SKILL.md|only when the first two conditions above hold
 skills/quick-fix/SKILL.md|with the reason `tests failed`
 skills/quick-fix/SKILL.md|after a failing run with no comparison, after a new failure and after a void result
 skills/quick-fix/SKILL.md|after the fast-forward. Add `; tests: <path>`
+skills/quick-fix/SKILL.md|`merged: fix/<slug>; base: <base hash>; head: <head hash>; review: <review directory>`
+skills/quick-fix/SKILL.md|run `git branch -d fix/<slug>`
+skills/quick-fix/SKILL.md|When `git branch -d` fails, report its error and keep the branch. Never run `git branch -D`
+skills/implement/SKILL.md|run `git branch -d <branch>`
+skills/implement/SKILL.md|When `git branch -d` fails, report its error and keep the branch. Never run `git branch -D`
 skills/quick-fix/SKILL.md|separated by commas. Add `; tests: <path>`
 skills/quick-fix/SKILL.md|so that the report can name the test that blocked the branch
 skills/implement/SKILL.md|with its output in `test-head.txt`
