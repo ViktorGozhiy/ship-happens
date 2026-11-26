@@ -5,7 +5,7 @@ description: Use when an implementation plan is ready to be carried out by imple
 
 # Implement
 
-Carry out a plan with implementers in groups of four tasks, one `sh:implementer` for each group, review the whole branch, and report to the user. You never write code and never fix a failure yourself. Pass absolute paths to agents.
+Carry out a plan with implementers in groups of four tasks, one `sh:implementer` for each group, review the whole branch, and report to the user. You never write code and never fix a failure yourself. Pass absolute paths to agents. Before the first action of `sh:backlog` in a run, whether **Write**, **Update** or **Leftovers**, load `sh:backlog` with the Skill tool, because the rules of its actions stand only in that skill.
 
 ## Input
 

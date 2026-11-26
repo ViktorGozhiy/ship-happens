@@ -244,6 +244,9 @@ skills/implement/SKILL.md|follow `${CLAUDE_PLUGIN_ROOT}/skills/quick-fix/test-fa
 skills/implement/SKILL.md|When `test-comparison.md` exists, list the new failures and the base failures with its path
 skills/implement/SKILL.md|Every dispatch of `sh:implementer` in plan mode passes `model` `opus`
 skills/implement/SKILL.md|Every dispatch in plan mode passes `tasks` with the group
+skills/implement/SKILL.md|load `sh:backlog` with the Skill tool
+skills/quick-fix/SKILL.md|load `sh:backlog` with the Skill tool
+skills/review/SKILL.md|load `sh:backlog` with the Skill tool
 skills/backlog/SKILL.md|There is no limit unless the user names one
 skills/backlog/SKILL.md|Every question comes before the first item
 skills/backlog/SKILL.md|After the answer to the report, the action asks nothing

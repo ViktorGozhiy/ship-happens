@@ -5,7 +5,7 @@ description: Use when the user asks for a small change that fits one task and ch
 
 # Quick fix
 
-Carry out a small change, often one backlog item, on a branch with `sh:implementer`, review it with `sh:code-reviewer`, then ask the user about merging, except in the unattended mode that the **Fix small items** action of `sh:backlog` starts, which asks nothing, and in the pull request mode that `sh:pr-review` starts, which ends before its push question. You never write code and never fix a failure yourself. Pass absolute paths to agents.
+Carry out a small change, often one backlog item, on a branch with `sh:implementer`, review it with `sh:code-reviewer`, then ask the user about merging, except in the unattended mode that the **Fix small items** action of `sh:backlog` starts, which asks nothing, and in the pull request mode that `sh:pr-review` starts, which ends before its push question. You never write code and never fix a failure yourself. Pass absolute paths to agents. Before the first action of `sh:backlog` in a run, whether **Write**, **Update** or **Leftovers**, load `sh:backlog` with the Skill tool, because the rules of its actions stand only in that skill.
 
 ## Input
 

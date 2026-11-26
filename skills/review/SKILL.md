@@ -5,7 +5,7 @@ description: Use when a spec or a branch diff needs an independent review, or wh
 
 # Review
 
-Review a spec, a branch diff or a document with independent agents, fix what they find, and stop at a clean read or at the cap, which is two full reads for `document` and three for `spec` and `code`.
+Review a spec, a branch diff or a document with independent agents, fix what they find, and stop at a clean read or at the cap, which is two full reads for `document` and three for `spec` and `code`. Before the first action of `sh:backlog` in a run, load `sh:backlog` with the Skill tool, because the rules of its actions stand only in that skill.
 
 ## Input
 
