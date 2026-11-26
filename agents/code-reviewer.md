@@ -30,7 +30,10 @@ The review directory is two levels above `findings_file`. Work only in your own 
 1. If `git worktree list` shows `<review directory>/wt-<aspect>`, a failed earlier run left it. Run `git worktree remove --force` on that path first.
 2. Run `git worktree add --detach <review directory>/wt-<aspect> <head>`.
 3. If the worktree lacks something the project needs, such as installed dependencies or a build, run the setup command that the project's `CLAUDE.md` or README names.
-4. Run all experiments and checks in that worktree. Run a long test run in the foreground with a timeout long enough for it, and never wait with `sleep`, which the harness blocks; `Monitor` is not available to you.
+4. Run all experiments and checks in that worktree.
+   - A command that may run longer than about 4 minutes, or whose run time you do not know, such as the full test command, a bench, a replay or a large build, runs in the background. Create a directory with `mktemp -d`, so that the pid file, the log and the exit status file lie outside the working tree, because a file in the tree shows in `git status`. Start the command as `setsid nohup bash -c 'echo $$ > <dir>/pid; <command>; echo $? > <dir>/exit' > <dir>/log 2>&1 &`, with `<dir>` that directory. `setsid` makes the inner shell lead a session and a process group of its own, and the inner shell writes its own process id to `<dir>/pid`. The process id in `$!` is not that process: the harness's shell runs with job control, so `setsid` forks and its own process exits at once. Read `<pid>` from `<dir>/pid`. Wait for it with Bash calls of `timeout 270 tail --pid=<pid> -f /dev/null`, each with the Bash tool's `timeout` parameter set to 300000, and repeat the call until the process has ended. Then read the exit status file and the log. When the process has ended and the exit status file is missing, the command was interrupted: treat its check as not run, with that reason.
+   - No Bash call waits longer than 270 seconds: a command run in the foreground sets the Bash tool's `timeout` parameter to at most 270000. The poll is the one exception, with 300000, because `timeout 270` already bounds it. The reason is that a subagent's prompt cache expires 5 minutes after its last call, and the next call then writes the whole context to the cache again. Never wait with `sleep`. `Monitor` is not available to you.
+   - Before step 5 removes your worktree, wait for each background command you started, or kill its process group with `kill -- -<pid>`.
 5. Before every return, including a return after a failure, run `git worktree remove --force <review directory>/wt-<aspect>`. A plain `remove` fails when the worktree holds untracked files.
 
 When you cannot run a check, for example because setup failed, list it with the reason under `## Checks not run`. Never run it in the main working tree.
@@ -43,7 +46,7 @@ When you cannot run a check, for example because setup failed, list it with the 
 - Remarks about wording, naming taste or optional improvements are advice. Advice never makes the verdict blocking.
 - Do not report a finding that `rejections_file` lists, unless you have evidence that the recorded reason does not answer it. Then say so and give that evidence.
 - Check behaviour against `intent` and against the code. Never assume a claim is true because the diff or a commit message states it.
-- Write only `findings_file`, and run experiments only in your worktree. Never change a file in the main working tree.
+- Write only `findings_file`, and run experiments only in your worktree. The one exception is the pid file, the log and the exit status file of a background command, which step 4 of `## Worktree` puts in a directory outside your worktree; the command itself still runs in your worktree. Never change a file in the main working tree.
 
 ## Findings file
 

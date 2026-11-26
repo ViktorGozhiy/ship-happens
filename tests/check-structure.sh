@@ -144,12 +144,12 @@ skills/review/SKILL.md|timeout 1800 env -u SSH_AUTH_SOCK
 skills/review/SKILL.md|--sandbox workspace-write
 skills/review/SKILL.md|--sandbox read-only
 skills/review/SKILL.md|`git worktree add` or the submodule update
-agents/implementer.md|never wait with `sleep`, which the harness blocks
-agents/implementer.md|Run a long test run in the foreground with a timeout long enough for it
 agents/implementer.md|`Monitor` is not available to you
-agents/code-reviewer.md|never wait with `sleep`, which the harness blocks
-agents/code-reviewer.md|Run a long test run in the foreground with a timeout long enough for it
+agents/implementer.md|No Bash call waits longer than 270 seconds
+agents/implementer.md|the log and the exit status file lie outside the working tree
 agents/code-reviewer.md|`Monitor` is not available to you
+agents/code-reviewer.md|No Bash call waits longer than 270 seconds
+agents/code-reviewer.md|the log and the exit status file lie outside the working tree
 agents/plan-writer.md|You build nothing, create no temporary tree, and run no tests
 agents/implementer.md|`change` (description of a small change), optionally `worktree`
 agents/implementer.md|`intent` (what the work is checked against), optionally `worktree`
@@ -162,7 +162,7 @@ agents/implementer.md|that `change` lists as failing on the base commit
 agents/implementer.md|unless `change` asks you to fix it
 agents/implementer.md|these failures exist before the change, and the user accepted that they do not block it
 agents/implementer.md|Name such a test in the commit message body
-agents/implementer.md|run those tests, because a full run can exceed the foreground limit of 10 minutes
+agents/implementer.md|run those tests, because a full run may take much longer
 agents/implementer.md|When `change` gives only a test command with its output, run that command
 agents/implementer.md|blocked: passes without a change: <test>
 agents/implementer.md|create it directly before `## Finishing (main session)`
