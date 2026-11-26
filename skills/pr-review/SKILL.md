@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Use when the user asks to review a pull request by number or a branch by name, to post named findings of such a review to GitHub, to fix named findings on the branch of a pull request, to check the review comments of others on a pull request, or to reply in their threads or resolve them.
+description: Use when the user asks to review a pull request by number or a branch by name, to post named findings of such a review to GitHub, to fix named findings on the branch of a pull request, to check the review comments of others on a pull request, to reply in their threads or resolve them, or to watch the CI checks of a pull request, and when a skill has pushed to the branch of a pull request.
 ---
 
 # Pull request review
@@ -9,11 +9,11 @@ Review a pull request or a branch with three `sh:code-reviewer` agents, check it
 
 ## Input
 
-A pull request number, or a branch name. For a branch the user may also give a description of the change and the name of a base branch. Or the request to post or to fix named findings of a pull request, to check the review comments of others on a pull request, or to reply in their threads or resolve them, which step 1 handles.
+A pull request number, or a branch name. For a branch the user may also give a description of the change and the name of a base branch. Or the request to post or to fix named findings of a pull request, to check the review comments of others on a pull request, to reply in their threads or resolve them, or to watch the CI of a pull request, which step 1 handles. After a skill pushes to the branch of a pull request, it runs `## Watch CI` with the number of the pull request and the hash it pushed.
 
 ## Steps
 
-1. When the user asks to post named findings of a pull request, and its review record `pr-<number>.md` of step 5 exists, run only this step and step 12. Read the head hash from line 1 of the record; it is the head in step 12. Run `gh pr view <number> --json title,body,baseRefName`, take the base branch from `baseRefName`, and run `git fetch origin <base branch>` and `git fetch origin pull/<number>/head`. When `git cat-file -e <head>^{commit}` fails for the head hash of the record, for example after a force push, say so and post nothing. Create the directory `<scratch>/review-pr-post-<YYYYMMDD-HHMMSS>` for the JSON file of step 12, with `<scratch>` as step 6 says. When no record exists, say so and post nothing. When the user asks to fix named findings of a pull request, run only the section `## Fix named findings` of this file. A request to review runs steps 2 to 11, and step 12 when the user names findings to post or answers "ok" to the summary. When the user refers to a finding by the number in a posted review, for example because the author replied to it, take its record number from the `Posted` line of that review, and tell the user the record number. When the user asks to check the review comments of others on a pull request without a review, run step 2 for the head hash, then only the section `## Review threads`. When the user asks to reply in the threads of others or to resolve them, run step 2 for the head hash, then only the section `## Replies in threads`.
+1. When the user asks to post named findings of a pull request, and its review record `pr-<number>.md` of step 5 exists, run only this step and step 12. Read the head hash from line 1 of the record; it is the head in step 12. Run `gh pr view <number> --json title,body,baseRefName`, take the base branch from `baseRefName`, and run `git fetch origin <base branch>` and `git fetch origin pull/<number>/head`. When `git cat-file -e <head>^{commit}` fails for the head hash of the record, for example after a force push, say so and post nothing. Create the directory `<scratch>/review-pr-post-<YYYYMMDD-HHMMSS>` for the JSON file of step 12, with `<scratch>` as step 6 says. When no record exists, say so and post nothing. When the user asks to fix named findings of a pull request, run only the section `## Fix named findings` of this file. A request to review runs steps 2 to 11, and step 12 when the user names findings to post or answers "ok" to the summary. When the user refers to a finding by the number in a posted review, for example because the author replied to it, take its record number from the `Posted` line of that review, and tell the user the record number. When the user asks to check the review comments of others on a pull request without a review, run step 2 for the head hash, then only the section `## Review threads`. When the user asks to reply in the threads of others or to resolve them, run step 2 for the head hash, then only the section `## Replies in threads`. When the user asks to watch the CI of a pull request, run step 2 for the head hash, then only the section `## Watch CI`, with the head hash as `<head>`. When that request names no pull request, the number is the output of `gh pr view --json number -q .number` for the branch that is checked out; when that fails, ask the user.
 2. Get the head commit.
    - Pull request number: run `git fetch origin pull/<number>/head`.
    - Branch name with no local branch: run `git fetch origin <branch>`.
@@ -144,7 +144,7 @@ Check the review threads and the review bodies of others on a pull request again
    - Each thread or remark gets a heading `### T<n>. <verdict>: <title>`. Then follows the line `Thread: <url>` with the URL of the first comment of the thread and the line `Thread id: <id>` with the `id` of the thread (the `PRRT_` node id), or, for a remark in a review body, the line `Review: <url>` with the URL of the review and the line `Quote: <the first sentence of the remark>`. Then follow `Author: <login>`, `Line: <path>:<line>` with its line at the head or `Line: none`, `State: open`, and the text with the reason.
    - A later check keeps each earlier `T` number: a thread by its URL, a remark in a review body by its review URL and its quote. It numbers new items after the highest number. It keeps the `Thread id`, `Replied` and `Resolved` lines, and a `State: resolved at <hash>` that a fix set. It changes a state only from `open`: to `State: resolved on GitHub` when the thread is resolved on GitHub, or to `State: gone` when the review body lacks the quote. An item in such a state is not fixed and not replied to. For each item whose state stays `open`, it writes the verdict, the line and the reason of this check.
    - Create `.claude/reviews/` if it is missing. Before the first write, apply the rule of step 9 of `## Steps` for `git check-ignore` and `info/exclude` to this file.
-7. Give the user the list only for a separate request, as step 11 of `## Steps` says: each `T` number with its author, its verdict and its reason. Inside a review, the summary of step 11 or the stop message of step 5 gives it.
+7. Give the user the list only for a separate request, as step 11 of `## Steps` says: each `T` number with its author, its verdict and its reason. Inside a review, the summary of step 11 or the stop message of step 5 gives it, and in a watch of CI the report of `## Watch CI` gives it.
 
 ## Replies in threads
 
@@ -168,6 +168,40 @@ Reply in the threads of others, or resolve them, only on the word of the user in
 6. After each reply or resolve, append to the item in the threads file the line `Replied <YYYY-MM-DD>: <url>`, with the `html_url` of the reply that the command returned, or `Resolved <YYYY-MM-DD>`.
 7. Report the `T` numbers you replied to and those you resolved, and each named item you left out with its reason.
 
+## Watch CI
+
+Watch the CI checks of a pull request after a push, and report them when they end. The input is the number of a pull request and `<head>`, the hash that was pushed. You do this yourself in the main session and dispatch no agent.
+
+1. Create `<scratch>/watch-ci-<YYYYMMDD-HHMMSS>`, with `<scratch>` as step 6 of `## Steps` says. It is `<watch directory>` below.
+2. Start one command with the Bash tool's `run_in_background`, under `timeout -k 30 3600`, with its output in `<watch directory>/watch.log`. The command waits, with a poll every 15 seconds, for at most 10 minutes, until `gh pr view <number> --json headRefOid -q .headRefOid` prints `<head>`. Then it waits, with a poll every 15 seconds, for at most 5 minutes, while `gh pr checks <number> 2>&1` prints that no checks were reported; `gh` prints that message on stderr, and any other error ends the wait. Then it runs `gh pr checks <number> --watch --interval 60`. It prints the line `WATCH: head not shown` when the first wait ends without the head, `WATCH: no checks` when the second wait ends without checks, `WATCH: gh error` followed by the error when a `gh` command of the two waits fails with any other error, and `WATCH: watched` before `gh pr checks --watch`. Its exit status goes to the file `<watch directory>/exit`, so that the exit status 124 of `timeout` shows that the hour ran out:
+
+   ```
+   { timeout -k 30 3600 bash -c '
+   n=$1 head=$2 shown=
+   for i in $(seq 40); do
+     if ! out=$(gh pr view "$n" --json headRefOid -q .headRefOid 2>&1); then echo "WATCH: gh error $out"; exit 1; fi
+     if [ "$out" = "$head" ]; then shown=1; break; fi
+     sleep 15
+   done
+   if [ -z "$shown" ]; then echo "WATCH: head not shown"; exit 1; fi
+   for i in $(seq 20); do
+     err=$(gh pr checks "$n" 2>&1 >/dev/null)
+     case $err in
+       "") echo "WATCH: watched"; exec gh pr checks "$n" --watch --interval 60 ;;
+       *"no checks reported"*) sleep 15 ;;
+       *) echo "WATCH: gh error $err"; exit 1 ;;
+     esac
+   done
+   echo "WATCH: no checks"
+   ' watch-ci <number> <head>; echo $? > <watch directory>/exit; } > <watch directory>/watch.log 2>&1
+   ```
+
+   `gh pr checks` prints nothing on stderr when the pull request has checks, whether they pass, fail or are pending. Tell the user in one line that the checks are being watched, and that you report when they end. The harness wakes the main session when the command exits.
+3. When it exits, read the `WATCH:` lines of `watch.log` and the file `exit`. After `WATCH: head not shown`, report that GitHub does not show `<head>` on the pull request, and stop. After `WATCH: gh error`, report the error, and stop. When `exit` is missing, report that the watch was interrupted, and stop. Otherwise run `gh pr view <number> --json headRefOid -q .headRefOid`. When it no longer prints `<head>`, report that the pull request moved to another head during the watch, give that head, and stop, because the checks shown now belong to it. After `WATCH: no checks`, report that no checks started within 5 minutes, and go to step 5. Otherwise run `gh pr checks <number>` once and read its printed output, never its exit code, as step 4 of `## Steps` says. When that command fails with an error other than no checks, report the error, and stop. `watch.log` holds every refresh of the watch, so it does not give the final state. When `exit` holds 124, the hour ran out, and the checks that are still pending are reported as pending.
+4. Take each check that the output of step 3 shows as `fail`, with the link it prints. When the link has the form `.../actions/runs/<run id>/job/<job id>`, write the output of `gh run view --job <job id> --log-failed` to a file in `<watch directory>`, and read only the failing part of it. State the cause of the failure in one or two sentences, with the failing step and the error. Every other failed check, and one whose log the command cannot give, is reported with its link and the reason that it has no cause.
+5. Run the section `## Review threads` with `<head>` in place of the head hash of step 2 of `## Steps`. Its step 7 list goes into the report of step 6.
+6. Report each check that failed, with its cause, each check that is still pending, the number of checks that passed, and the list of `## Review threads`. Say that a review a bot posts after this point is not in the report, and that a request to check the review comments of the pull request checks the threads again. Fix nothing, post nothing, and reply in no thread.
+
 ## Fix named findings
 
 Fix the findings the user names on the branch of a pull request, in a worktree of its own, and ask one question: whether to push. A branch without a pull request is out of scope. The user may name record numbers, `T` numbers of the threads file of `## Review threads`, or both. The opening rule on the main working tree covers this section. Step numbers in this section refer to this section, unless they name `## Steps`.
@@ -181,5 +215,5 @@ Fix the findings the user names on the branch of a pull request, in a worktree o
 7. Compare `git rev-parse HEAD` and `git status --short` of the main working tree with the kept values. When they changed, say so in the report and go on: another session may work there.
 8. Take the mode's result. After `stopped: size: <reason>` no commit exists: remove the worktree with `git worktree remove --force`, report the reason and stop. After any other `stopped: <reason>`, run the `git switch -c` command of step 11 when the head hash of the `stopped:` line, or else `git -C <worktree> rev-parse HEAD`, differs from `<head>`, with the hash of the line as the start point of the new branch, keep the worktree, offer no push and stop. The report gives the reason, the worktree's path, the head hash and the branch that the command created. When the command fails, the report says what step 11 says of that failure.
 9. After `done`, ask with `AskUserQuestion`: push to the branch of the pull request, or leave it.
-10. On "push": run `git -C <worktree> push origin HEAD:<headRefName>`. Never force. Git rejects the push when the branch moved: run the `git switch -c` command of step 11, keep the worktree and stop. The report gives the error of the push, the worktree's path, the head hash and the branch that the command created. When the command fails, the report says what step 11 says of that failure. After a push, set `State: resolved at <new head>` for each fixed finding in the record, except a finding that a `deviated:` line names, and for each fixed `T` item in the threads file that no `deviated:` line names, and remove the worktree with `git worktree remove --force`.
+10. On "push": run `git -C <worktree> rev-parse HEAD` and keep the output as `<new head>`, then run `git -C <worktree> push origin HEAD:<headRefName>`. Never force. Git rejects the push when the branch moved: run the `git switch -c` command of step 11, keep the worktree and stop. The report gives the error of the push, the worktree's path, the head hash and the branch that the command created. When the command fails, the report says what step 11 says of that failure. After a push, set `State: resolved at <new head>` for each fixed finding in the record, except a finding that a `deviated:` line names, and for each fixed `T` item in the threads file that no `deviated:` line names, and remove the worktree with `git worktree remove --force`. Then run `## Watch CI` with the number of the pull request and `<new head>`; the worktree is gone by then, so the hash comes from before the push.
 11. On "leave": run `git -C <worktree> switch -c pr-<number>-fixes`, so that a ref holds the commits after the scratch directory is gone. Keep the worktree, and report its path, the branch and the head hash. When that command fails, the report gives its error, the worktree's path and the head hash, and names no branch, because no ref holds the commits. The user then has to save them. Stop.

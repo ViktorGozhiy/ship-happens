@@ -469,7 +469,7 @@ skills/pr-review/SKILL.md|"ok" posts the findings proposed `post`, and numbers n
 skills/pr-review/SKILL.md|or answers "ok" to a summary of step 11
 skills/pr-review/SKILL.md|and step 12 when the user names findings to post or answers "ok" to the summary
 skills/pr-review/SKILL.md|Check the open review threads of others on a pull request against the head
-skills/pr-review/SKILL.md|or to reply in their threads or resolve them, which step 1 handles
+skills/pr-review/SKILL.md|to reply in their threads or resolve them, or to watch the CI of a pull request, which step 1 handles
 skills/pr-review/SKILL.md|then only the section `## Review threads`
 skills/pr-review/SKILL.md|run the section `## Review threads` after this step, also when step 5 then stops
 skills/pr-review/SKILL.md|list the threads of `## Review threads` as step 11 does
