@@ -147,9 +147,11 @@ skills/review/SKILL.md|`git worktree add` or the submodule update
 agents/implementer.md|`Monitor` is not available to you
 agents/implementer.md|No Bash call waits longer than 270 seconds
 agents/implementer.md|the log and the exit status file lie outside the working tree
+agents/implementer.md|bash -c "$2"
 agents/code-reviewer.md|`Monitor` is not available to you
 agents/code-reviewer.md|No Bash call waits longer than 270 seconds
 agents/code-reviewer.md|the log and the exit status file lie outside the working tree
+agents/code-reviewer.md|bash -c "$2"
 agents/plan-writer.md|You build nothing, create no temporary tree, and run no tests
 agents/implementer.md|`change` (description of a small change), optionally `worktree`
 agents/implementer.md|`intent` (what the work is checked against), optionally `worktree`
@@ -232,7 +234,9 @@ skills/quick-fix/SKILL.md|with the reason `tests failed`
 skills/quick-fix/SKILL.md|after a failing run with no comparison, after a new failure and after a void result
 skills/quick-fix/SKILL.md|after the fast-forward. Add `; tests: <path>`
 skills/quick-fix/SKILL.md|`merged: fix/<slug>; base: <base hash>; head: <head hash>; review: <review directory>`
-skills/quick-fix/SKILL.md|run `git branch -d fix/<slug>`
+skills/quick-fix/SKILL.md|once the merge is done, run `git branch -d fix/<slug>`
+skills/quick-fix/SKILL.md|then run `git branch -d fix/<slug>`
+skills/quick-fix/SKILL.md|git merge --ff-only refs/heads/fix/<slug>
 skills/quick-fix/SKILL.md|When `git branch -d` fails, report its error and keep the branch. Never run `git branch -D`
 skills/implement/SKILL.md|run `git branch -d <branch>`
 skills/implement/SKILL.md|When `git branch -d` fails, report its error and keep the branch. Never run `git branch -D`

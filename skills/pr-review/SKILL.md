@@ -173,22 +173,27 @@ Reply in the threads of others, or resolve them, only on the word of the user in
 Watch the CI checks of a pull request after a push, and report them when they end. The input is the number of a pull request and `<head>`, the hash that was pushed. You do this yourself in the main session and dispatch no agent.
 
 1. Create `<scratch>/watch-ci-<YYYYMMDD-HHMMSS>`, with `<scratch>` as step 6 of `## Steps` says. It is `<watch directory>` below.
-2. Start one command with the Bash tool's `run_in_background`, under `timeout -k 30 3600`, with its output in `<watch directory>/watch.log`. The command waits, with a poll every 15 seconds, for at most 10 minutes, until `gh pr view <number> --json headRefOid -q .headRefOid` prints `<head>`. Then it waits, with a poll every 15 seconds, for at most 5 minutes, while `gh pr checks <number> 2>&1` prints that no checks were reported; `gh` prints that message on stderr, and any other error ends the wait. Then it runs `gh pr checks <number> --watch --interval 60`. It prints the line `WATCH: head not shown` when the first wait ends without the head, `WATCH: no checks` when the second wait ends without checks, `WATCH: gh error` followed by the error when a `gh` command of the two waits fails with any other error, and `WATCH: watched` before `gh pr checks --watch`. Its exit status goes to the file `<watch directory>/exit`, so that the exit status 124 of `timeout` shows that the hour ran out:
+2. Start one command with the Bash tool's `run_in_background`, under `timeout -k 30 3600`, with its output in `<watch directory>/watch.log`. The command waits, with a poll every 15 seconds, for at most 10 minutes of elapsed time, until `gh pr view <number> --json headRefOid -q .headRefOid` prints `<head>`. Then it waits, with a poll every 15 seconds, for at most 5 minutes of elapsed time, while `gh pr checks <number> 2>&1` prints that no checks were reported; `gh` prints that message on stderr, and any other error ends the wait. Each `gh` call of the two waits ends after 60 seconds, and a sleep never runs past the end of its wait. Then it runs `gh pr checks <number> --watch --interval 60`. It prints the line `WATCH: head not shown` when the first wait ends without the head, `WATCH: no checks` when the second wait ends without checks, `WATCH: gh error` followed by the error when a `gh` command of the two waits fails with any other error, and `WATCH: watched` before `gh pr checks --watch`. Its exit status goes to the file `<watch directory>/exit`, so that the exit status 124 of `timeout` shows that the hour ran out:
 
    ```
    { timeout -k 30 3600 bash -c '
    n=$1 head=$2 shown=
-   for i in $(seq 40); do
-     if ! out=$(gh pr view "$n" --json headRefOid -q .headRefOid 2>&1); then echo "WATCH: gh error $out"; exit 1; fi
+   nap() { left=$((end - SECONDS)); [ $left -gt 15 ] && left=15; [ $left -gt 0 ] && sleep $left; }
+   end=$((SECONDS + 600))
+   while [ $SECONDS -lt $end ]; do
+     out=$(timeout 60 gh pr view "$n" --json headRefOid -q .headRefOid 2>&1); rc=$?
+     if [ $rc -ne 0 ]; then echo "WATCH: gh error (exit $rc) $out"; exit 1; fi
      if [ "$out" = "$head" ]; then shown=1; break; fi
-     sleep 15
+     nap
    done
    if [ -z "$shown" ]; then echo "WATCH: head not shown"; exit 1; fi
-   for i in $(seq 20); do
-     err=$(gh pr checks "$n" 2>&1 >/dev/null)
-     case $err in
-       "") echo "WATCH: watched"; exec gh pr checks "$n" --watch --interval 60 ;;
-       *"no checks reported"*) sleep 15 ;;
+   end=$((SECONDS + 300))
+   while [ $SECONDS -lt $end ]; do
+     err=$(timeout 60 gh pr checks "$n" 2>&1 >/dev/null); rc=$?
+     case $rc:$err in
+       124:*) echo "WATCH: gh error (exit 124) no answer within 60 seconds"; exit 1 ;;
+       *:"") echo "WATCH: watched"; exec gh pr checks "$n" --watch --interval 60 ;;
+       *:*"no checks reported"*) nap ;;
        *) echo "WATCH: gh error $err"; exit 1 ;;
      esac
    done
@@ -197,7 +202,7 @@ Watch the CI checks of a pull request after a push, and report them when they en
    ```
 
    `gh pr checks` prints nothing on stderr when the pull request has checks, whether they pass, fail or are pending. Tell the user in one line that the checks are being watched, and that you report when they end. The harness wakes the main session when the command exits.
-3. When it exits, read the `WATCH:` lines of `watch.log` and the file `exit`. After `WATCH: head not shown`, report that GitHub does not show `<head>` on the pull request, and stop. After `WATCH: gh error`, report the error, and stop. When `exit` is missing, report that the watch was interrupted, and stop. Otherwise run `gh pr view <number> --json headRefOid -q .headRefOid`. When it no longer prints `<head>`, report that the pull request moved to another head during the watch, give that head, and stop, because the checks shown now belong to it. After `WATCH: no checks`, report that no checks started within 5 minutes, and go to step 5. Otherwise run `gh pr checks <number>` once and read its printed output, never its exit code, as step 4 of `## Steps` says. When that command fails with an error other than no checks, report the error, and stop. `watch.log` holds every refresh of the watch, so it does not give the final state. When `exit` holds 124, the hour ran out, and the checks that are still pending are reported as pending.
+3. When it exits, read the `WATCH:` lines of `watch.log` and the file `exit`. After `WATCH: head not shown`, report that GitHub does not show `<head>` on the pull request, and stop. After `WATCH: gh error`, report the error, and stop. When `exit` is missing, report that the watch was interrupted, and stop. Otherwise, when the last line is not `WATCH: no checks`, run `gh pr checks <number>` once, read its printed output, never its exit code, as step 4 of `## Steps` says, and keep the output. When that command fails with an error other than no checks, report the error, and stop. Then run `gh pr view <number> --json headRefOid -q .headRefOid`, after the checks, so that a head equal to `<head>` shows that the output belongs to `<head>`. When it no longer prints `<head>`, report that the pull request moved to another head during the watch, give that head, discard the output of the checks, and stop. After `WATCH: no checks`, report that no checks started within 5 minutes, and go to step 5. Otherwise go on to step 4. `watch.log` holds every refresh of the watch, so it does not give the final state. When `exit` holds 124, the hour ran out, and the checks that are still pending are reported as pending.
 4. Take each check that the output of step 3 shows as `fail`, with the link it prints. When the link has the form `.../actions/runs/<run id>/job/<job id>`, write the output of `gh run view --job <job id> --log-failed` to a file in `<watch directory>`, and read only the failing part of it. State the cause of the failure in one or two sentences, with the failing step and the error. Every other failed check, and one whose log the command cannot give, is reported with its link and the reason that it has no cause.
 5. Run the section `## Review threads` with `<head>` in place of the head hash of step 2 of `## Steps`. Its step 7 list goes into the report of step 6.
 6. Report each check that failed, with its cause, each check that is still pending, the number of checks that passed, and the list of `## Review threads`. Say that a review a bot posts after this point is not in the report, and that a request to check the review comments of the pull request checks the threads again. Fix nothing, post nothing, and reply in no thread.
