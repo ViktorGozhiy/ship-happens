@@ -83,3 +83,5 @@ Each command that changes state on another host goes into `## Finishing (main se
 ## Finishing
 
 The last section is `## Finishing (main session)`. It lists the branch review, the full test run, the push, the pull request, and the steps that change state on another host, including a measurement that needs the changed code deployed. The implementer never runs this section. The push and the pull request happen only if the user chooses them in the final question of the implementation run. The steps that change state on another host run only after the user answered "merge" to that question, after the merge is done, and after a separate question that lists those steps and that the user answers yes.
+
+Implementers add a section `## Notes for the next implementer` directly before `## Finishing (main session)`, with their notes for the implementer of the next tasks. `sh:plan-writer` does not write that section. `## Finishing (main session)` stays the last section.
