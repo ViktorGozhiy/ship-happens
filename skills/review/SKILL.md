@@ -90,7 +90,7 @@ When the user called you directly with `kind` `code`, end with the **Leftovers**
 Fix now is allowed only when all of these hold:
 
 - the review did not stop at the cap;
-- the branch that is checked out is not the default branch. The default branch is the output of `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix. When that command fails, fix now is not allowed;
+- the branch that is checked out is not the default branch. The default branch is the output of `git symbolic-ref --short refs/remotes/origin/HEAD` without the `origin/` prefix. When that command fails, take the branch from the line `ref: refs/heads/<branch>	HEAD` that `timeout 30 git ls-remote --symref origin HEAD` prints. The time limit keeps a hung network from blocking the skill. When that fails too (no remote `origin`, no network, or no such line), fix now is not allowed;
 - `git merge-base --is-ancestor <head> HEAD` exits 0 for the `<head>` of your `target`.
 
 You ask no merge question, so after a fix-now run you end with its report.

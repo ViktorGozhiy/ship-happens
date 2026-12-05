@@ -456,7 +456,7 @@ skills/backlog/SKILL.md|and the worktree when the skill works in one
 skills/backlog/SKILL.md|the worktree you were given, when there is one
 skills/quick-fix/test-failures.md|in a run of `sh:quick-fix` that works in a worktree, and in a run of `sh:implement` that works in a worktree
 skills/quick-fix/SKILL.md|Without the tool, skip the check
-skills/quick-fix/SKILL.md|ask the user for it when that command fails
+skills/quick-fix/SKILL.md|that `timeout 30 git ls-remote --symref origin HEAD` prints
 skills/quick-fix/SKILL.md|so the item stays open, and the report says so
 skills/quick-fix/SKILL.md|step 1 of `## Work in a worktree` takes the place of this step
 skills/quick-fix/SKILL.md|In a worktree, the question offers what
