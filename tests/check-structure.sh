@@ -456,11 +456,11 @@ skills/backlog/SKILL.md|and the worktree when the skill works in one
 skills/backlog/SKILL.md|the worktree you were given, when there is one
 skills/quick-fix/test-failures.md|in a run of `sh:quick-fix` that works in a worktree, and in a run of `sh:implement` that works in a worktree
 skills/quick-fix/SKILL.md|Without the tool, skip the check
-skills/quick-fix/SKILL.md|take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
-skills/implement/SKILL.md|take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
-skills/review/SKILL.md|take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
-skills/pr-review/SKILL.md|take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
-README.md|take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+skills/quick-fix/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+skills/implement/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+skills/review/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+skills/pr-review/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+README.md|when the command fails, the skills take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
 skills/quick-fix/SKILL.md|When that fails too (no remote `origin`, no network, or no such line), ask the user for the default branch
 skills/quick-fix/SKILL.md|so the item stays open, and the report says so
 skills/quick-fix/SKILL.md|step 1 of `## Work in a worktree` takes the place of this step
@@ -573,7 +573,7 @@ skills/quick-fix/SKILL.md|2|- `stopped: size: <reason>` when step 1 found the it
 skills/quick-fix/SKILL.md|2|- `stopped: <reason>` when the mode stopped after it started work
 skills/quick-fix/SKILL.md|2|new failures remaining after the second run
 skills/quick-fix/SKILL.md|2|the exit status is that of `tee`
-skills/backlog/SKILL.md|3|take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+skills/backlog/SKILL.md|3|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
 skills/pr-review/SKILL.md|2|## Fix named findings
 skills/pr-review/SKILL.md|2|When the command fails, the report says what step 11 says of that failure.'
 
