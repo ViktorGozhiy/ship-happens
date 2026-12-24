@@ -93,6 +93,11 @@ agents/code-reviewer.md
 agents/document-reviewer.md
 tests/check-structure.sh
 LICENSE
+THIRD_PARTY_NOTICES.md
+CONTRIBUTING.md
+docs/skills.md
+docs/project-setup.md
+docs/codex-review.md
 README.md'
 
 # Text that the specs rely on, one "<file>|<string>" per line. A file written as
@@ -460,7 +465,7 @@ skills/quick-fix/SKILL.md|When that command fails, take the branch name after `r
 skills/implement/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
 skills/review/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
 skills/pr-review/SKILL.md|When that command fails, take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
-README.md|when the command fails, the skills take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
+docs/project-setup.md|when the command fails, the skills take the branch name after `ref: refs/heads/` on the line that ends in `HEAD` in the output of `timeout 30 git ls-remote --symref origin HEAD`
 skills/quick-fix/SKILL.md|When that fails too (no remote `origin`, no network, or no such line), ask the user for the default branch
 skills/quick-fix/SKILL.md|so the item stays open, and the report says so
 skills/quick-fix/SKILL.md|step 1 of `## Work in a worktree` takes the place of this step
@@ -547,22 +552,22 @@ skills/review/SKILL.md|`worktree`: optional, for `code` only
 skills/review/SKILL.md|and with `worktree` when you were given one
 skills/review/SKILL.md|or `git -C <worktree> rev-parse HEAD` when you were given `worktree`
 skills/implement/SKILL.md|`target` `<base>..<HEAD hash>`, `worktree` in a run that works in a worktree
-README.md|the leftovers that fit `sh:quick-fix`
-README.md|with the aspect `actionable`
-README.md|on the base commit only the tests that failed
-README.md|another Claude Code session in the same repository
-README.md|"ok" posts the proposed ones
-README.md|review threads of colleagues and bots
-README.md|what remains of a partly done item
-README.md|`document-reviewer`
-README.md|in three groups
-README.md|A document other than a spec
-README.md|also fails on the base commit
-README.md|asks one question: whether to push
-README.md|**Fix small items** may ask Codex about a choice
-README.md|Document reviews do not use Codex
-README.md|Fix small items
-README.md|--sandbox workspace-write'
+docs/skills.md|the leftovers that fit `sh:quick-fix`
+docs/skills.md|with the aspect `actionable`
+docs/skills.md|on the base commit only the tests that failed
+docs/skills.md|another Claude Code session in the same repository
+docs/skills.md|"ok" posts the proposed ones
+docs/skills.md|review threads of colleagues and bots
+docs/skills.md|what remains of a partly done item
+docs/skills.md|`document-reviewer`
+docs/skills.md|in three groups
+docs/skills.md|A document other than a spec
+docs/skills.md|also fails on the base commit
+docs/skills.md|asks one question: whether to push
+docs/codex-review.md|**Fix small items** may ask Codex about a choice
+docs/codex-review.md|Document reviews do not use Codex
+docs/skills.md|Fix small items
+docs/codex-review.md|--sandbox workspace-write'
 
 # Text that must stand on exactly the given number of lines of a file, one
 # "<file>|<number>|<string>" per line. It covers lines that two sections repeat

@@ -1,0 +1,7 @@
+# Codex review
+
+The plugin has one option, `codex_review`. It is a boolean and is off by default.
+
+When it is on, the first round of a spec review and of a `sh:review` of a diff also sends the target to Codex. Codex gets the path of the spec or the commit range, and the intent of the review. For a spec, Codex runs as `codex exec --sandbox read-only` and reads the files. For a diff, Codex works in its own git worktree of the head with `--sandbox workspace-write` and network access, installs the project's dependencies and runs the project's tests there, and is stopped after 1800 seconds. With network access, Codex can reach other hosts, and it can read ssh key files that have no passphrase. The ssh agent is removed from its environment, and the prompt forbids commands on another host. The `codex` CLI must be on `PATH`, and a review of a diff also needs `timeout` from GNU coreutils. The code reviews of `sh:quick-fix` and `sh:pr-review` do not use Codex. **Fix small items** may ask Codex about a choice on a backlog item, with `--sandbox read-only`.
+
+When the option is off, an extra Claude reviewer with the aspect `adversarial` takes the place of Codex in the first round. The same happens when Codex is skipped. Codex counts as skipped when `codex` is not on `PATH`, when the command exits with an error, or when it writes no findings file with a verdict on its first line. The skill then reports "Codex review skipped" with the reason, adds the `adversarial` reviewer, and never reads a skipped run as a clean review. Document reviews do not use Codex.
