@@ -1,4 +1,4 @@
-![ship-happens: from an idea to a reviewed branch](docs/images/social-preview.png)
+![The maritime signal flags S, H, I and P above the name ship-happens](docs/images/social-preview.png)
 
 # ship-happens
 
