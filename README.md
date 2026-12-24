@@ -24,6 +24,8 @@ Restart Claude Code, open a git repository and describe what you want:
 /sh:design add rate limiting to the public API
 ```
 
+Restart Claude Code after each update of the plugin too. It loads agents only at start, and without them the skills do not work.
+
 ### Or let your agent install it
 
 Paste this into Claude Code:
@@ -47,7 +49,7 @@ Follow these steps when your user has asked you to install this plugin.
 2. Run `claude plugin list` and check that `sh@ship-happens` is enabled.
 3. Leave the option `codex_review` unset, and tell the user that it exists. It sends specs and code to Codex, so turning it on is the user's decision.
 4. Tell the user to restart Claude Code. The agents of the plugin load only at start.
-5. Offer to add this line to the user's `CLAUDE.md`, and add it only after a yes:
+5. Offer to add this line to the user's global `~/.claude/CLAUDE.md`, or to the `CLAUDE.md` of the current project if they prefer that. Add it only after a yes:
 
    ```
    A new feature starts with sh:design, a small change with sh:quick-fix, a bug with sh:debugging.
@@ -64,7 +66,7 @@ flowchart LR
     approve --> plan["<b>sh:plan</b><br/>short plan"]
     plan --> implement["<b>sh:implement</b><br/>tests and code"]
     implement --> review["<b>sh:review</b><br/>independent review<br/>and fixes"]
-    review --> report{{"You merge, open a PR<br/>or leave the branch"}}
+    review --> report{{"You choose: merge, PR<br/>or leave the branch"}}
 ```
 
 - **Decisions come first.** `sh:design` reads your code, asks its questions and shows you two or three approaches before anything is written.
@@ -90,7 +92,7 @@ flowchart LR
 
 - Claude Code and a git repository with an `origin` remote.
 - The `gh` CLI for pull requests.
-- GNU `tail` and `timeout`, and `setsid`. Linux has them. macOS does not ship them, and the plugin has not been tested there.
+- GNU coreutils (`tail`, `timeout`) and `setsid`. Linux has them. macOS does not ship these versions, and the plugin has not been tested there.
 
 ## Documentation
 

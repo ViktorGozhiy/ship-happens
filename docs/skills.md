@@ -1,14 +1,18 @@
 # Skills and agents
 
-Each skill below starts with the situation it is for. [README](../README.md) has the short version.
+The [README](../README.md) has the short version.
 
 ## `sh:design`
 
-You have an idea for a feature or a change larger than one small fix. It reads the code, agrees the problem with you, compares two or three approaches with the `advisor` agent, writes a spec, has it reviewed and asks for your approval. Then it calls `sh:plan`. Small work goes to `sh:quick-fix`.
+Use it when you have an idea for a feature or a change larger than one small fix.
+
+The skill reads the code, agrees the problem with you, compares two or three approaches with the `advisor` agent, writes a spec, has it reviewed and asks for your approval. Then it calls `sh:plan`. Small work goes to `sh:quick-fix`.
 
 ## `sh:review`
 
-A spec, a branch diff or a document needs an independent review. Reviewers write findings, a fixer corrects the real ones, and a fresh reviewer reads the result.
+Use it when a spec, a branch diff or a document needs an independent review.
+
+Reviewers write findings, a fixer corrects the real ones, and a fresh reviewer reads the result.
 
 It stops at a clean read or at a cap of two full reads for a document and three for a spec or a diff.
 
@@ -18,13 +22,17 @@ Other skills call it; you can call it directly.
 
 ## `sh:plan`
 
-A spec is approved and needs an implementation plan. The `plan-writer` agent writes a short plan without code: the tasks, the files of each task, the requirements of the spec that each task delivers and the behaviour it makes true.
+Use it when a spec is approved and needs an implementation plan.
+
+The `plan-writer` agent writes a short plan without code: the tasks, the files of each task, the requirements of the spec that each task delivers and the behaviour it makes true.
 
 No review reads the plan. `sh:plan` reads it once, checks that it contradicts none of your decisions and that a task names each requirement of the spec, and then `sh:implement` starts.
 
 ## `sh:implement`
 
-A plan is ready. `implementer` agents write the tests and the code of each task in order, test first, a fresh agent for each group of four tasks, and each agent leaves notes in the plan for the next one.
+Use it when a plan is ready.
+
+`implementer` agents write the tests and the code of each task in order, test first, a fresh agent for each group of four tasks, and each agent leaves notes in the plan for the next one.
 
 Then `sh:review` reads the whole branch, the full test command runs on the final tree, and you get a report and a choice: merge, open a pull request, or leave the branch.
 
@@ -32,13 +40,13 @@ After a merge it deletes the merged branch with `git branch -d`, and a branch th
 
 After it opens a pull request, it watches the CI checks of the pull request as `sh:pr-review` does.
 
-When another Claude Code session works in the repository, it can work in a worktree, and then it offers no merge.
+When another Claude Code session works in the repository, `sh:implement` can work in a worktree, and then it offers no merge.
 
 ## `sh:quick-fix`
 
-You ask for a small change that fits one task and changes no interface that other code depends on.
+Use it for a small change that fits one task and changes no interface that other code depends on.
 
-It works on a branch `fix/<slug>`, has the change reviewed and tested, and asks what to do with the branch. After a merge it deletes the branch with `git branch -d`, and a branch that `git branch -d` refuses stays.
+The skill works on a branch `fix/<slug>`, has the change reviewed and tested, and asks what to do with the branch. After a merge it deletes the branch with `git branch -d`, and a branch that `git branch -d` refuses stays.
 
 After it opens a pull request, it watches the CI checks of the pull request as `sh:pr-review` does.
 
@@ -52,15 +60,15 @@ Before it creates a branch, it looks for another Claude Code session in the same
 
 ## `sh:debugging`
 
-A bug, a failing test or unexpected behaviour needs its root cause found.
+Use it when a bug, a failing test or unexpected behaviour needs its root cause found.
 
-It writes no test and no fix. It ends with the root cause, the evidence, and a description of a test that fails because of the cause, and hands that to `sh:quick-fix` or `sh:design`.
+The skill writes no test and no fix. It ends with the root cause, the evidence, and a description of a test that fails because of the cause, and hands that to `sh:quick-fix` or `sh:design`.
 
 ## `sh:pr-review`
 
-You ask to review a pull request by number or a branch by name.
+Use it to review a pull request by number or a branch by name.
 
-It checks with `git merge-tree` whether the head merges into the current base branch, and for a pull request it reads the merge state and the CI checks with `gh`.
+The skill checks with `git merge-tree` whether the head merges into the current base branch, and for a pull request it reads the merge state and the CI checks with `gh`.
 
 Three code reviewers read the diff, the skill confirms their findings itself, numbers them, and saves them as a review record in `.claude/reviews/`.
 
@@ -78,7 +86,7 @@ Its section `## Watch CI` watches the CI checks of a pull request after a push o
 
 ## `sh:backlog`
 
-You want to write something into the backlog, list or prioritise open items, change, defer or close one, or take one into work.
+Use it to write something into the backlog, to list or prioritise open items, to change, defer or close one, or to take one into work.
 
 Each item is one Markdown file, and **List** shows what remains of a partly done item.
 
